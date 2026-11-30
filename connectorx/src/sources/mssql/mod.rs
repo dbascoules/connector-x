@@ -105,6 +105,14 @@ pub fn mssql_config(url: &Url) -> Config {
         _ => {}
     };
 
+    // TDS packet size asked at login (bytes, 512-32767); the server may grant another one. Default: 4096.
+    if let Some(v) = params.get("packet_size") {
+        let size: u32 = v
+            .parse()
+            .map_err(|_| anyhow::anyhow!("packet_size must be an integer, got {v}"))?;
+        config.packet_size(size);
+    }
+
     // Tiberius 0.13 bounds each round trip to 30 s by default; Tiberius 0.7 did not bound them. Keep it unbounded:
     // a long sort or aggregation must not fail.
     config.command_timeout(None);
